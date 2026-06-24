@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Free Typing Test Online | Check WPM & Accuracy{% endblock %}
+
+{% block head_extra %}
+  <meta name="description" content="Free online typing test to check your typing speed in WPM and accuracy. Choose Easy, Medium or Hard passages.">
+  <link rel="stylesheet" href="{% static 'typing_app/style.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div id="app" class="typing-shell">
+  <div class="top-bar">
+    <div class="typing-brand-row">
+      <div class="logo">MockTest<span> Typing</span></div>
+      <nav>
+        <a href="/">Home</a>
+        <a href="#" class="active">Tests</a>
+        <a href="/exams/ssc/">SSC</a>
+        <a href="/exams/railway/">Railway</a>
+        <a href="/exams/banking/">Banking</a>
+      </nav>
+    </div>
+    <div class="typing-user-state">
+      {% if user.is_authenticated %}
+        <span>Hi, {{ user.username }}</span>
+      {% else %}
+        <span>Log in to save your results</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="main">
+    <aside class="sidebar">
+      <div class="section-title">Timed Tests</div>
+      <ul class="test-list">
+        <li class="test-item active" onclick="selectTest(this, 60)">
+          <span class="test-name">1:00 Test</span>
+          <button class="btn-start" onclick="startTest(event)">Start</button>
+        </li>
+        <li class="test-item" onclick="selectTest(this, 180)">
+          <span class="test-name">3:00 Test</span>
+          <button class="btn-start" onclick="startTest(event)">Start</button>
+        </li>
+        <li class="test-item" onclick="selectTest(this, 300)">
+          <span class="test-name">5:00 Test</span>
+          <button class="btn-start" onclick="startTest(event)">Start</button>
+        </li>
+      </ul>
+
+      <div class="section-title">Page Tests</div>
+      <ul class="test-list">
+        <li class="test-item" onclick="selectTest(this, 60)">
+          <span class="test-name">1 Page Test</span>
+          <button class="btn-start" onclick="startTest(event)">Start</button>
+        </li>
+        <li class="test-item" onclick="selectTest(this, 120)">
+          <span class="test-name">2 Page Test</span>
+          <button class="btn-start" onclick="startTest(event)">Start</button>
+        </li>
+        <li class="test-item" onclick="selectTest(this, 180)">
+          <span class="test-name">3 Page Test</span>
+          <button class="btn-start" onclick="startTest(event)">Start</button>
+        </li>
+      </ul>
+
+      <div class="db-info">
+        <div class="label">Passage Database</div>
+        <div id="db-status">Loading...</div>
+        <div id="db-count"></div>
+      </div>
+    </aside>
+
+    <section class="content">
+      <input type="text" id="hidden-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+
+      <div class="loading-bar" id="loading-bar">
+        <div class="spinner"></div>
+        <div>Loading passages from database...</div>
+      </div>
+
+      <div class="test-panel" id="test-panel">
+        <div class="timer-bar">
+          <div id="timer-display" class="timer-display">1:00</div>
+          <div class="diff-inline">
+            <button class="btn-diff-inline active easy" id="diff-easy" onclick="setDifficulty('easy', this)">Easy</button>
+            <button class="btn-diff-inline medium" id="diff-medium" onclick="setDifficulty('medium', this)">Medium</button>
+            <button class="btn-diff-inline hard" id="diff-hard" onclick="setDifficulty('hard', this)">Hard</button>
+          </div>
+          <div class="timer-actions">
+            <button class="btn-action" onclick="resetTest()">Redo</button>
+            <button class="btn-action" onclick="nextPassage()">Next Passage</button>
+          </div>
+        </div>
+        <div class="passage-meta" id="passage-meta">Passage #1 of 51</div>
+        <div class="passage-container" id="passage" onclick="focusInput()">
+          <div id="chars-container"></div>
+          <div class="pause-msg" id="pause-msg">Start typing</div>
+        </div>
+        <div class="stats-bar">
+          <div class="stat"><div class="stat-val" id="live-wpm">0</div><div class="stat-lbl">WPM</div></div>
+          <div class="stat"><div class="stat-val" id="live-acc">100%</div><div class="stat-lbl">Accuracy</div></div>
+          <div class="stat"><div class="stat-val" id="live-chars">0</div><div class="stat-lbl">Characters</div></div>
+          <div class="stat"><div class="stat-val" id="live-errors">0</div><div class="stat-lbl">Errors</div></div>
+        </div>
+      </div>
+
+      <div class="results-panel" id="results-panel">
+        <div class="result-wpm" id="res-wpm">0</div>
+        <div class="result-label">Words Per Minute</div>
+        <div class="result-grid">
+          <div class="stat"><div class="stat-val" id="res-acc">0%</div><div class="stat-lbl">Accuracy</div></div>
+          <div class="stat"><div class="stat-val" id="res-chars">0</div><div class="stat-lbl">Correct Chars</div></div>
+          <div class="stat"><div class="stat-val" id="res-errors">0</div><div class="stat-lbl">Errors</div></div>
+        </div>
+        <button class="btn-retry" onclick="resetTest()">Try Again</button>
+        <button class="btn-cert" onclick="printCert()">Print Certificate</button>
+      </div>
+
+      <div class="history-panel">
+        <div class="history-header">
+          <span class="history-title">Your Test History (Last 30)</span>
+          <div class="sort-links">
+            Sort:
+            <span class="sort-link active-sort" onclick="sortHistory('date', this)">Date</span>
+            <span class="sort-link" onclick="sortHistory('wpm', this)">Speed</span>
+            <span class="sort-link" onclick="sortHistory('acc', this)">Accuracy</span>
+          </div>
+        </div>
+        <div id="history-list"></div>
+        <div id="no-history" class="no-history">
+          Complete a test to see your history here!
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    window.TYPING_CONFIG = {
+      passagesUrl: "{% static 'typing_app/passages.json' %}",
+      saveUrl: "{% url 'typing_save' %}",
+      isAuthenticated: {{ user.is_authenticated|yesno:"true,false" }},
+      csrfToken: "{{ csrf_token }}"
+    };
+  </script>
+  <script src="{% static 'typing_app/django_bridge.js' %}"></script>
+  <script src="{% static 'typing_app/script.js' %}"></script>
+{% endblock %}

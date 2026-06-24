@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Log out | MockTest Arena{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card auth-card-narrow">
+    <h1 class="auth-title">Log out?</h1>
+    <p class="auth-sub">You'll need to log in again to save your scores and chat history.</p>
+
+    <form method="post" action="{% url 'account_logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="auth-submit-btn">Log out</button>
+    </form>
+
+    <p class="auth-footer">
+      <a href="/">Cancel and go back home</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block head_extra %}
+<style>
+  .auth-wrap { display:flex; justify-content:center; padding:48px 16px 64px; }
+  .auth-card { width:380px; max-width:100%; background:rgba(22,27,34,0.9); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:32px 28px; }
+  .auth-card-narrow { text-align:center; }
+  .auth-title { font-size:20px; font-weight:700; color:#fff; text-align:center; margin:0 0 8px; }
+  .auth-sub { font-size:13px; color:#94a3b8; text-align:center; margin:0 0 24px; line-height:1.6; }
+  .auth-submit-btn { width:100%; padding:11px; background:#f6b745; border:none; border-radius:8px; color:#171717; font-size:14px; font-weight:800; cursor:pointer; transition:background 0.2s ease; }
+  .auth-submit-btn:hover { background:#e0a53a; }
+  .auth-footer { font-size:13px; color:#94a3b8; text-align:center; margin:18px 0 0; }
+  .auth-footer a { color:#f6b745; text-decoration:none; font-weight:600; }
+</style>
+{% endblock %}

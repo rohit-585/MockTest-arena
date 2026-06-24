@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Result | {{ test.title }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="result-card">
+            <h2>Score Card</h2>
+            <p class="muted">{{ test.title }} · {{ test.exam.name }}</p>
+            <div class="result-grid">
+                <div class="result-stat">
+                    <span>Score</span>
+                    <strong>{{ result.score }}</strong>
+                </div>
+                <div class="result-stat">
+                    <span>Accuracy</span>
+                    <strong>{{ result.accuracy }}%</strong>
+                </div>
+                <div class="result-stat">
+                    <span>Correct</span>
+                    <strong>{{ result.correct_count }}</strong>
+                </div>
+                <div class="result-stat">
+                    <span>Incorrect</span>
+                    <strong>{{ result.incorrect_count }}</strong>
+                </div>
+                <div class="result-stat">
+                    <span>Unattempted</span>
+                    <strong>{{ result.unattempted_count }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-heading">
+            <h3>Section-wise Analysis</h3>
+        </div>
+        <div class="grid-3">
+            {% for section_id, stats in result.section_stats.items %}
+            <div class="card">
+                <h4>{{ stats.section_name }}</h4>
+                <p>Correct: {{ stats.correct }}</p>
+                <p>Incorrect: {{ stats.incorrect }}</p>
+                <p>Unattempted: {{ stats.unattempted }}</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="section-heading">
+            <h3>Question-wise Review</h3>
+        </div>
+
+        {% for item in review_items %}
+        <div class="review-item {% if item.is_correct %}review-correct{% elif item.is_unattempted %}review-skipped{% else %}review-wrong{% endif %}">
+            <div class="review-header">
+                <span class="review-subject">{{ item.subject }}</span>
+                <span class="review-status">
+                    {% if item.is_correct %}Correct
+                    {% elif item.is_unattempted %}Not attempted
+                    {% else %}Incorrect{% endif %}
+                </span>
+            </div>
+            <p class="review-question">{{ item.question_text }}</p>
+            <div class="review-choices">
+                {% for choice in item.choices %}
+                <div class="review-choice
+                    {% if choice.label == item.correct_option %}choice-correct{% endif %}
+                    {% if choice.label == item.selected_option and choice.label != item.correct_option %}choice-wrong-selected{% endif %}">
+                    <strong>{{ choice.label }}.</strong> {{ choice.text }}
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if not item.is_correct %}
+            <button class="btn btn-light ask-ai-review-btn" data-attempt-question-id="{{ item.attempt_question_id }}">
+                Ask AI to explain
+            </button>
+            <div class="ai-review-answer" style="display:none"></div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div class="ad-slot">Ad Space (Result Page)</div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+    return '';
+}
+const csrfToken = getCookie('csrftoken');
+
+document.querySelectorAll('.ask-ai-review-btn').forEach(btn => {
+    btn.addEventListener('click', function () {
+        const aqId = this.dataset.attemptQuestionId;
+        const answerBox = this.nextElementSibling;
+        answerBox.style.display = 'block';
+        answerBox.textContent = 'Thinking...';
+
+        fetch('/api/chat/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken,
+            },
+            body: JSON.stringify({
+                message: 'explain why my answer was wrong and what the correct answer is',
+                history: [],
+                context: {
+                    attempt_question_id: aqId,
+                },
+            }),
+        })
+        .then(res => res.json())
+        .then(data => {
+            answerBox.textContent = data.reply || data.error || 'Something went wrong.';
+        })
+        .catch(() => {
+            answerBox.textContent = 'Could not reach the assistant.';
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}{{ exam.name }} {{ mode }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-heading">
+            <h2>{{ exam.name }} · {{ mode }}</h2>
+            <p>Start instantly, no login required.</p>
+        </div>
+        <div class="grid-3">
+            {% for test in tests %}
+            <div class="card">
+                <h3>
+                    {{ test.title }}
+                    
+                </h3>
+                <p>{{ test.description|default:"Real exam-like test experience." }}</p>
+                <a class="btn btn-primary" href="/quiz/start/{{ test.slug }}/">Start Test</a>
+            </div>
+            {% empty %}
+            <p class="muted">No tests available yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

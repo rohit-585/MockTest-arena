@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{{ exam.name }} Dashboard{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-heading">
+            <h2>{{ exam.name }} Dashboard</h2>
+            <p>{{ exam.description|default:"Practice quizzes and full mock tests with exam patterns." }}</p>
+        </div>
+        <div class="dashboard-actions">
+            <a class="btn btn-primary" href="/exams/{{ exam.category.slug }}/{{ exam.slug }}/mock/">Full Mock Tests</a>
+            <a class="btn btn-secondary" href="/exams/{{ exam.category.slug }}/{{ exam.slug }}/practice/">Practice Quizzes</a>
+        </div>
+        <div class="grid-2">
+            <div class="panel">
+                <h3>Practice Quizzes</h3>
+                <p>Topic-wise quizzes without timers. Perfect for concept building.</p>
+                <div class="list-grid">
+                    {% for test in practice_tests %}
+                    <div class="list-card">
+                        <div>
+                            <h4>{{ test.title }}</h4>
+                            <p class="muted">{{ test.description|default:"Practice quiz" }}</p>
+                        </div>
+                        <a class="btn btn-light" href="/quiz/start/{{ test.slug }}/">Start</a>
+                    </div>
+                    {% empty %}
+                    <p class="muted">No practice quizzes yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="panel">
+                <h3>Full Mock Tests</h3>
+                <p>Section timers, negative marking, and exam-level pressure.</p>
+                <div class="list-grid">
+                    {% for test in mock_tests %}
+                    <div class="list-card">
+                        <div>
+                            <h4>
+                                {{ test.title }}
+                                {% if test.is_premium %}
+                                    <span style="background:#f6b745;color:#171717;font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px;margin-left:6px;vertical-align:middle">PREMIUM</span>
+                                {% endif %}
+                            </h4>
+                            <p class="muted">{{ test.description|default:"Full mock test" }}</p>
+                        </div>
+                        {% if test.is_premium %}
+                            <a class="btn btn-light" href="/quiz/start/{{ test.slug }}/" style="background:#f6b745;color:#171717;border-color:#f6b745;font-weight:800">
+                                🔒 ₹49
+                            </a>
+                        {% else %}
+                            <a class="btn btn-light" href="/quiz/start/{{ test.slug }}/">Start</a>
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <p class="muted">No mock tests yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

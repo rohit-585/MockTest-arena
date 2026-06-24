@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Questions{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-heading">
+            <h2>Bulk Upload Questions</h2>
+            <p>CSV or JSON file upload. Admin only.</p>
+        </div>
+        <div class="card">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="grid-2" style="margin-bottom: 12px;">
+                    <div>
+                        <label class="muted">Select Exam (optional)</label>
+                        <select name="exam_id">
+                            <option value="">-- Select Exam --</option>
+                            {% for exam in exams %}
+                            <option value="{{ exam.id }}">{{ exam.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="muted">Select Subject (optional)</label>
+                        <select name="subject_id">
+                            <option value="">-- Select Subject --</option>
+                            {% for subject in subjects %}
+                            <option value="{{ subject.id }}">{{ subject.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="grid-2" style="margin-bottom: 12px;">
+                    <div>
+                        <label class="muted">Select Topic (optional)</label>
+                        <select name="topic_id">
+                            <option value="">-- Select Topic --</option>
+                            {% for topic in topics %}
+                            <option value="{{ topic.id }}">{{ topic.subject.name }} - {{ topic.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="muted">Practice Set Title (optional)</label>
+                        <input type="text" name="practice_title" placeholder="SSC CGL Percentages Practice Set 1">
+                    </div>
+                </div>
+                <input type="file" name="file" accept=".csv,.json" required>
+                <div class="question-actions">
+                    <button class="btn btn-primary" type="submit">Upload</button>
+                </div>
+            </form>
+            {% if status %}
+            <p class="muted">{{ status }}</p>
+            {% endif %}
+            {% if errors %}
+            <div class="card">
+                <h4>Errors</h4>
+                <ul>
+                    {% for err in errors %}
+                    <li>{{ err }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+            <div class="muted" style="margin-top: 12px;">
+                CSV headers: subject,topic,text,option_a,option_b,option_c,option_d,correct_option,difficulty
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

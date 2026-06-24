@@ -1,0 +1,73 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Language" content="en">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MockTest Arena{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}SSC, Railway & Banking mock tests with real exam-like experience. Practice quizzes, full mock tests, analytics and scorecards.{% endblock %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20260613">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700;800&display=swap">
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-grid">
+            <div class="brand">
+                <span class="brand-dot"></span>
+                <a href="/" class="brand-name">MockTest Arena</a>
+                <span class="brand-tag">SSC | Railway | Banking</span>
+            </div>
+            <nav class="nav-links">
+                <a href="/exams/ssc/" class="nav-link">SSC</a>
+                <a href="/exams/railway/" class="nav-link">Railway</a>
+                <a href="/exams/banking/" class="nav-link">Banking</a>
+                <a href="{% url 'typing_test' %}" class="nav-link">Typing Test</a>
+            </nav>
+            <div class="header-cta">
+                {% if user.is_authenticated %}
+                    <span style="color:var(--muted, #94a3b8);font-size:13px;margin-right:10px">
+                        Hi, {{ user.username }}
+                    </span>
+                    <a href="{% url 'account_logout' %}" class="btn btn-primary">Logout</a>
+                {% else %}
+                    <a href="{% url 'account_login' %}" class="btn btn-primary">Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    {% block hero %}{% endblock %}
+
+    <main class="site-main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div>
+                <h4>MockTest Arena</h4>
+                <p>Real exam-like mocks for SSC, Railway, Banking. Built for speed, accuracy, and confidence.</p>
+            </div>
+            <div>
+                <h5>Quick Links</h5>
+                <a href="/exams/ssc/">SSC</a>
+                <a href="/exams/railway/">Railway</a>
+                <a href="/exams/banking/">Banking</a>
+            </div>
+            <div>
+                <h5>Ads</h5>
+                <div class="ad-slot">Ad Space (Header/Listing/Result)</div>
+            </div>
+        </div>
+        <div class="footer-bottom">&copy; 2026 MockTest Arena. All rights reserved.</div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+    {% block chatbot_script %}
+    <script src="{% static 'js/chatbot.js' %}?v=20260613"></script>
+    {% endblock %}
+</body>
+</html>

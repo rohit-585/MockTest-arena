@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category.name }} Mock Tests{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-heading">
+            <h2>{{ category.name }} Exams</h2>
+            <p>{{ category.description|default:"Exam wise mock tests and practice quizzes." }}</p>
+        </div>
+        <div class="grid-3">
+            {% for exam in exams %}
+            <a class="card" href="/exams/{{ category.slug }}/{{ exam.slug }}/">
+                <h3>{{ exam.name }}</h3>
+                <p>{{ exam.description|default:"Full mock tests, practice quizzes and analytics." }}</p>
+                <span>Open Dashboard →</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

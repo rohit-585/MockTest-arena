@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}SSC, Railway & Banking Mock Tests{% endblock %}
+
+{% block hero %}
+<section class="hero">
+    <div class="container hero-grid">
+        <div>
+            <p class="hero-label">Exam-ready practice</p>
+            <h1>Crack SSC, Railway & Banking with real exam-like mocks.</h1>
+            <p class="hero-sub">Full-length mock tests, topic-wise practice, negative marking, and detailed analytics.</p>
+            <div class="hero-actions">
+                <a href="/exams/ssc/" class="btn btn-primary">Start Free Mock</a>
+                <a href="/exams/banking/" class="btn btn-secondary">Explore Banking</a>
+            </div>
+            <div class="hero-badges">
+                <span>Section Timers</span>
+                <span>Auto Save</span>
+                <span>Exam Pattern</span>
+            </div>
+        </div>
+        <div class="hero-card">
+            <div class="hero-card-top">
+                <h3>Latest Mock Tests</h3>
+                <p>Quick access to full mocks</p>
+            </div>
+            <div class="hero-card-list">
+                {% for test in featured_tests %}
+                <a class="card-row" href="/quiz/start/{{ test.slug }}/">
+                    <div>
+                        <h4>{{ test.title }}</h4>
+                        <p>{{ test.exam.name }} · Full Mock</p>
+                    </div>
+                    <span>Start →</span>
+                </a>
+                {% empty %}
+                <p class="muted">No mock tests yet. Seed sample data from admin.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-heading">
+            <h2>Exam Categories</h2>
+            <p>Choose your target exam and start practice instantly.</p>
+        </div>
+        <div class="grid-3">
+            {% for category in categories %}
+            <a class="card category-card" href="/exams/{{ category.slug }}/">
+                <h3>{{ category.name }}</h3>
+                <p>{{ category.description|default:"Complete mock tests and practice quizzes." }}</p>
+                <span>Explore →</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section alt">
+    <div class="container">
+        <div class="section-heading">
+            <h2>Why students trust us</h2>
+            <p>Fast, mobile-first, and designed for exam endurance.</p>
+        </div>
+        <div class="grid-3">
+            <div class="card">
+                <h3>Real Exam Engine</h3>
+                <p>Section timers, auto-submit, and question palette built for exam discipline.</p>
+            </div>
+            <div class="card">
+                <h3>Smart Analytics</h3>
+                <p>Accuracy, time spent, and section insights help you improve faster.</p>
+            </div>
+            <div class="card">
+                <h3>No Login Required</h3>
+                <p>Start practice instantly. Optional login can be added later.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

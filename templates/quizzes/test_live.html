@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ test.title }} | Live Test{% endblock %}
+
+{% block head_extra %}
+<meta name="robots" content="noindex, nofollow">
+{% endblock %}
+
+{% block chatbot_script %}{% endblock %}
+
+{% block content %}
+<section class="test-shell">
+    <div class="test-header">
+        <div>
+            <h2>{{ test.title }}</h2>
+            <p>{{ test.exam.name }} · {{ test.get_mode_display }}</p>
+        </div>
+        <div class="timer-block">
+            <div>
+                <span>Total Timer</span>
+                <strong id="overall-timer">--:--</strong>
+            </div>
+            <div>
+                <span>Section Timer</span>
+                <strong id="section-timer">--:--</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="test-body">
+        <div class="question-panel">
+            <div class="question-meta">
+                <span id="question-subject">Subject</span>
+                <span id="question-index">Q1</span>
+            </div>
+            <div class="question-text" id="question-text">Loading...</div>
+            <div class="options" id="options-list"></div>
+            <div id="chatbot-question-data" style="display:none"></div> 
+            <div class="question-actions">
+                <button class="btn btn-light" id="mark-review">Mark for Review</button>
+                <button class="btn btn-light" id="clear-answer">Clear</button>
+                <button class="btn btn-light" id="ask-ai-btn" style="display:none">Ask AI about this question</button>
+
+            </div>
+            <div id="ai-answer-box" style="display:none; margin-top:12px; padding:12px; background:#1e2630; border:1px solid #333; border-radius:8px; font-size:13px; color:#e5e7eb"></div>
+
+            <div class="nav-actions">
+                <button class="btn btn-secondary" id="prev-question">Previous</button>
+                <button class="btn btn-primary" id="next-question">Next</button>
+                <button class="btn btn-danger" id="submit-test">Submit Test</button>
+            </div>
+        </div>
+        <aside class="palette-panel">
+            <h4>Question Palette</h4>
+            <div class="palette" id="palette"></div>
+            <div class="palette-legend">
+                <span class="legend attempted">Attempted</span>
+                <span class="legend marked">Marked</span>
+                <span class="legend unattempted">Unattempted</span>
+            </div>
+            <div class="ad-slot">Ad Space (hidden during test)</div>
+        </aside>
+    </div>
+</section>
+
+<script id="payload" type="application/json">{{ payload|safe }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/test.js' %}"></script>
+{% endblock %}

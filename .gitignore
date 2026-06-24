@@ -1,0 +1,73 @@
+# Database
+db.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual Environment
+venv/
+env/
+.venv/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Django
+*.log
+media/
+.env
+staticfiles/
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+
+chroma_db/
+
+# MockTest Arena specific
+.env
+*.env
+
+# Razorpay / Google / Gemini secrets
+secrets.py
+
+# Windows specific
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# MySQL dumps
+*.sql
+*.dump
+
+
+
+# Compiled static files
+staticfiles/
+
+
+
+
+
+
+
+
+
+
+

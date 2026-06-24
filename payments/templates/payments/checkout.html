@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Checkout | MockTest Arena{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card auth-card-narrow">
+    <h1 class="auth-title">Unlock premium test</h1>
+    <p class="auth-sub">{{ test.title }}</p>
+
+    <div class="checkout-price">₹{{ amount_rupees }}<span class="checkout-price-decimal">.00</span></div>
+    <p class="checkout-note">One-time payment · Test mode, no real charge</p>
+
+    <button id="rzp-button" class="auth-submit-btn">Pay and unlock</button>
+
+    <p class="auth-footer">
+      <a href="/">Cancel and go back</a>
+    </p>
+  </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.getElementById('rzp-button').onclick = function (e) {
+  var options = {
+    "key": "{{ razorpay_key_id }}",
+    "amount": "{{ amount }}",
+    "currency": "INR",
+    "name": "MockTest Arena",
+    "description": "{{ test.title }}",
+    "order_id": "{{ order_id }}",
+    "prefill": {
+      "name": "{{ user_name }}",
+      "email": "{{ user_email }}"
+    },
+    "theme": {
+      "color": "#f6b745"
+    },
+    "handler": function (response) {
+      fetch("{% url 'payment_verify' %}", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: JSON.stringify({
+          razorpay_order_id: response.razorpay_order_id,
+          razorpay_payment_id: response.razorpay_payment_id,
+          razorpay_signature: response.razorpay_signature
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          window.location.href = data.redirect_url;
+        } else {
+          alert("Payment verification failed: " + (data.error || "unknown error"));
+        }
+      });
+    },
+    "modal": {
+      "ondismiss": function () {
+        console.log("Checkout closed without payment");
+      }
+    }
+  };
+  var rzp = new Razorpay(options);
+  rzp.open();
+  e.preventDefault();
+};
+</script>
+{% endblock %}
+
+{% block head_extra %}
+<style>
+  .auth-wrap { display:flex; justify-content:center; padding:48px 16px 64px; }
+  .auth-card { width:380px; max-width:100%; background:rgba(22,27,34,0.9); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:32px 28px; }
+  .auth-card-narrow { text-align:center; }
+  .auth-title { font-size:20px; font-weight:700; color:#fff; text-align:center; margin:0 0 8px; }
+  .auth-sub { font-size:13px; color:#94a3b8; text-align:center; margin:0 0 20px; }
+  .checkout-price { font-size:42px; font-weight:800; color:#f6b745; text-align:center; line-height:1; }
+  .checkout-price-decimal { font-size:22px; color:#94a3b8; font-weight:700; }
+  .checkout-note { font-size:12px; color:#64748b; text-align:center; margin:6px 0 24px; }
+  .auth-submit-btn { width:100%; padding:11px; background:#f6b745; border:none; border-radius:8px; color:#171717; font-size:14px; font-weight:800; cursor:pointer; transition:background 0.2s ease; }
+  .auth-submit-btn:hover { background:#e0a53a; }
+  .auth-footer { font-size:13px; color:#94a3b8; text-align:center; margin:18px 0 0; }
+  .auth-footer a { color:#f6b745; text-decoration:none; font-weight:600; }
+</style>
+{% endblock %}
