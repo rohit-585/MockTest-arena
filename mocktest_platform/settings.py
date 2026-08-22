@@ -28,6 +28,15 @@ DEBUG = os.getenv('DJANGO_DEBUG', '1') == '1'
 
 ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS', '31536000'))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = os.getenv('SECURE_HSTS_INCLUDE_SUBDOMAINS', '1') == '1'
+    SECURE_HSTS_PRELOAD = os.getenv('SECURE_HSTS_PRELOAD', '1') == '1'
+
 
 
 
@@ -60,13 +69,14 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'allauth.account.middleware.AccountMiddleware',   
+    'allauth.account.middleware.AccountMiddleware',
 ]
 
 
@@ -121,11 +131,11 @@ WSGI_APPLICATION = 'mocktest_platform.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'mocktest_db',
-        'USER': 'root',
-        'PASSWORD': 'Man@2005',
-        'HOST': 'localhost',
-        'PORT': '3306',
+        'NAME':  os.getenv('MYSQLDATABASE','mocktest_db'),
+        'USER': os.getenv('MYSQLUSER','root'),
+        'PASSWORD': os.getenv('MYSQLPASSWORD', config('MYSQL_PASSWORD', default='')),
+        'HOST': os.getenv('MYSQLHOST','localhost'),
+        'PORT': os.getenv('MYSQLPORT','3306'),
     }
 }
 
@@ -196,13 +206,4 @@ GOOGLE_CLIENT_SECRET = config('GOOGLE_CLIENT_SECRET', default='')
 RAZORPAY_KEY_ID = config('RAZORPAY_KEY_ID', default='')
 RAZORPAY_KEY_SECRET = config('RAZORPAY_KEY_SECRET', default='')
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'mocktest_db',
-        'USER': 'root',
-        'PASSWORD': config('MYSQL_PASSWORD'),
-        'HOST': 'localhost',
-        'PORT': '3306',
-    }
-}
+

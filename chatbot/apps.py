@@ -7,4 +7,4 @@ class ChatbotConfig(AppConfig):
     name = 'chatbot'
 
     def ready(self):
-        import chatbot.signals  # noqa: F401 — registers post_save signal for auto-embedding
+        import chatbot.signals  
