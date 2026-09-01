@@ -61,6 +61,9 @@ ehthumbs.db
 # Compiled static files
 staticfiles/
 
+.env
+
+
 
 
 
