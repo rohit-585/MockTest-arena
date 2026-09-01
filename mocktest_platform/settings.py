@@ -134,9 +134,11 @@ DATABASES = {
     'default': dj_database_url.config(
         default=f"mysql://{os.getenv('MYSQLUSER','root')}:{os.getenv('MYSQLPASSWORD','')}@{os.getenv('MYSQLHOST','localhost')}:{os.getenv('MYSQLPORT','3306')}/{os.getenv('MYSQLDATABASE','mocktest_db')}",
         conn_max_age=600,
-        ssl_require=os.getenv('MYSQLHOST','localhost') != 'localhost',
     )
 }
+
+if os.getenv('MYSQLHOST', 'localhost') != 'localhost':
+    DATABASES['default']['OPTIONS'] = {'ssl_mode': 'REQUIRED'}
 
 
 # Password validation
