@@ -127,18 +127,18 @@ WSGI_APPLICATION = 'mocktest_platform.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
-
 import dj_database_url
 
 DATABASES = {
     'default': dj_database_url.config(
-        default=f"mysql://{os.getenv('MYSQLUSER','root')}:{os.getenv('MYSQLPASSWORD','')}@{os.getenv('MYSQLHOST','localhost')}:{os.getenv('MYSQLPORT','3306')}/{os.getenv('MYSQLDATABASE','mocktest_db')}",
+        default=f"mysql://{config('MYSQLUSER', default='root')}:{config('MYSQLPASSWORD', default='')}@{config('MYSQLHOST', default='localhost')}:{config('MYSQLPORT', default='3306')}/{config('MYSQLDATABASE', default='mocktest_db')}",
         conn_max_age=600,
     )
 }
 
-if os.getenv('MYSQLHOST', 'localhost') != 'localhost':
+if config('MYSQLHOST', default='localhost') != 'localhost':
     DATABASES['default']['OPTIONS'] = {'ssl_mode': 'REQUIRED'}
+
 
 
 # Password validation
